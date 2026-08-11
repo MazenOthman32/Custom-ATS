@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Instructor ATS Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<script src="https://cdn.jsdelivr.net/npm/papaparse@5.5.3/papaparse.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.9/dist/chart.umd.min.js"></script>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand"><div class="logo">IA</div><div><b>Instructor ATS</b><span>Custom Screening</span></div></div>
+    <nav>
+      <button class="nav active" data-view="dashboard">▦ <span>Dashboard</span></button>
+      <button class="nav" data-view="candidates">♙ <span>Candidates</span></button>
+      <button class="nav" data-view="criteria">⚙ <span>ATS Criteria</span></button>
+      <button class="nav" data-view="import">↥ <span>Import Data</span></button>
+    </nav>
+    <div class="side-note">
+      <b>Pipeline</b>
+      <div>01 · Track</div><div>02 · Teaching Sample</div><div>03 · CV ATS</div><div>04 · Decision</div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div><h1 id="pageTitle">Dashboard</h1><p id="subtitle">Instructor recruitment screening</p></div>
+      <label class="uploadBtn">Upload CSV <input id="fileInput" type="file" accept=".csv,.xlsx,.xls" hidden></label>
+    </header>
+
+    <section id="view-dashboard" class="view active">
+      <div class="hero">
+        <div><span class="eyebrow">CUSTOM INSTRUCTOR SCREENING</span><h2>From 460 CVs to a ranked shortlist.</h2><p>Teaching sample first. CV screening second. Track-specific ATS scoring last.</p></div>
+        <div class="hero-actions"><button id="demoBtn" class="ghost">Load current sheet</button><button id="exportBtn" class="primary">Export Results</button></div>
+      </div>
+      <div class="cards">
+        <div class="card"><span>Total Applicants</span><strong id="kTotal">0</strong><small>Imported from sheet</small></div>
+        <div class="card"><span>Sample Passed</span><strong id="kPassed">0</strong><small id="pPassed">0%</small></div>
+        <div class="card"><span>Sample Rejected</span><strong id="kRejected">0</strong><small id="pRejected">0%</small></div>
+        <div class="card"><span>CV Shortlist</span><strong id="kShortlist">0</strong><small>ATS ≥ 80</small></div>
+        <div class="card"><span>Needs Review</span><strong id="kReview">0</strong><small>ATS 65–79</small></div>
+      </div>
+      <div class="grid2">
+        <div class="panel"><div class="panelHead"><h3>Decision Distribution</h3></div><div class="chartWrap"><canvas id="decisionChart"></canvas></div></div>
+        <div class="panel"><div class="panelHead"><h3>Applicants by Track</h3></div><div class="chartWrap"><canvas id="trackChart"></canvas></div></div>
+      </div>
+      <div class="panel"><div class="panelHead"><h3>Top Candidates</h3><button class="linkBtn" onclick="showView('candidates')">View all →</button></div><div id="topTable"></div></div>
+    </section>
+
+    <section id="view-candidates" class="view">
+      <div class="toolbar">
+        <input id="search" placeholder="Search name, email, track, role...">
+        <select id="trackFilter"><option value="">All tracks</option></select>
+        <select id="statusFilter"><option value="">All decisions</option><option>Shortlist</option><option>Review</option><option>Weak</option><option>Reject</option><option>Manual Review</option></select>
+        <select id="sampleFilter"><option value="">All samples</option><option>Passed</option><option>Rejected</option><option>Manual Review</option></select>
+      </div>
+      <div class="panel"><div id="candidateTable"></div></div>
+    </section>
+
+    <section id="view-criteria" class="view">
+      <div class="panel">
+        <div class="panelHead"><div><h3>ATS Scoring Model</h3><p>Weights are designed for instructor hiring.</p></div><button class="primary" id="saveCriteria">Save criteria</button></div>
+        <div class="weights">
+          <label>Technical Relevance <input type="number" id="wTech" value="30" min="0" max="100"></label>
+          <label>Relevant Experience <input type="number" id="wExp" value="20" min="0" max="100"></label>
+          <label>Teaching / Mentoring <input type="number" id="wTeach" value="20" min="0" max="100"></label>
+          <label>Projects / Evidence <input type="number" id="wProj" value="10" min="0" max="100"></label>
+          <label>Tools / Stack <input type="number" id="wTools" value="10" min="0" max="100"></label>
+          <label>Education / Certs <input type="number" id="wEdu" value="5" min="0" max="100"></label>
+          <label>CV Quality / ATS <input type="number" id="wCv" value="5" min="0" max="100"></label>
+        </div>
+        <div class="notice"><b>Decision thresholds:</b> 80+ Shortlist · 65–79 Review · 50–64 Weak · below 50 Reject. Missing teaching sample is a hard reject before CV scoring.</div>
+      </div>
+      <div class="panel"><div class="panelHead"><h3>Track keyword profiles</h3></div><div id="profiles"></div></div>
+    </section>
+
+    <section id="view-import" class="view">
+      <div class="panel importBox">
+        <div class="drop" id="drop"><div class="dropIcon">↥</div><h2>Drop your CSV here</h2><p>Or use Upload CSV in the top-right. Your file stays in this browser.</p><button class="primary" onclick="document.getElementById('fileInput').click()">Choose CSV</button></div>
+        <div class="schema"><h3>Expected columns</h3><p>Track · Sub-track · Current Role · Tools & Technologies · Mentoring Experience · Teaching Sample Link · CV Link</p></div>
+      </div>
+    </section>
+  </main>
+</div>
+<div id="modal" class="modal hidden"><div class="modalCard"><button class="close" onclick="closeModal()">×</button><div id="modalBody"></div></div></div>
+<script src="app.js"></script>
+</body>
+</html>
